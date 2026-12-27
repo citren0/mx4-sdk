@@ -40,7 +40,7 @@ python -m pytest
 
 ## 3. Device permissions
 
-The SDK needs read/write access to the mouse's hidraw node and to `/dev/uinput`. The recommended udev rule tags both with `uaccess`, which asks systemd-logind to grant an ACL to the user at the seat:
+The SDK needs read/write access to the mouse's hidraw node and to `/dev/uinput`. The recommended udev rule tags both with `uaccess`. This tag is not systemd-only: it is implemented by logind-compatible seat managers, including **systemd-logind** and **elogind** (the normal Gentoo OpenRC + elogind setup). The seat manager grants an ACL on the node to the user with the active seat session.
 
 ```bash
 sudo install -m 0644 packaging/udev/99-mx4.rules /etc/udev/rules.d/99-mx4.rules
@@ -56,16 +56,20 @@ KERNEL=="hidraw*", ATTRS{idVendor}=="046d", TAG+="uaccess"
 KERNEL=="uinput", SUBSYSTEM=="misc", TAG+="uaccess", OPTIONS+="static_node=uinput"
 ```
 
-Re-login if `/dev/uinput` still has the old permissions. Verify:
+Re-plug the mouse/receiver and re-login if `/dev/uinput` still has the old permissions. On some elogind versions a uaccess ACL is (re)applied on session/seat activation or VT switch rather than immediately on rule reload. Verify:
 
 ```bash
 getfacl /dev/hidraw* 2>/dev/null | sed -n '1,80p'
 getfacl /dev/uinput
 ```
 
-### OpenRC or no logind
+You want to see an entry such as `user:<your-user>:rw-` on the hidraw node and `/dev/uinput`. If it is there, skip the fallback below.
 
-`TAG+="uaccess"` is handled by systemd-logind. If you run OpenRC without elogind/logind, use group permissions instead. Create `/etc/udev/rules.d/99-mx4-openrc.rules`:
+`TAG+="uaccess"` also requires your udev implementation to have uaccess/ACL support. This works with Gentoo's systemd-utils `udev` plus elogind in the common case; old `sys-fs/eudev` builds historically lacked the built-in uaccess handler, so check the ACL rather than assuming.
+
+### Group-permission fallback (OpenRC without elogind, eudev, or no ACL)
+
+If `getfacl` does not show your user, or you run OpenRC without elogind/logind, use fixed group permissions. Remove the uaccess rule first, then create `/etc/udev/rules.d/99-mx4-group.rules`:
 
 ```udev
 KERNEL=="hidraw*", ATTRS{idVendor}=="046d", MODE="0660", GROUP="plugdev"
@@ -75,13 +79,14 @@ KERNEL=="uinput", SUBSYSTEM=="misc", MODE="0660", GROUP="input", OPTIONS+="stati
 Then:
 
 ```bash
+sudo rm -f /etc/udev/rules.d/99-mx4.rules
 sudo groupadd -f plugdev
 sudo usermod -aG plugdev,input "$USER"
 sudo udevadm control --reload-rules
 sudo udevadm trigger
 ```
 
-Log out and back in, then check that your user is in both groups (`id`) and that the nodes show the right group (`ls -l /dev/uinput /dev/hidraw*`). Do **not** install both rules at once; remove the uaccess rule if you use the group rule.
+Log out and back in, then check that your user is in both groups (`id`) and that the nodes show the right group (`ls -l /dev/uinput /dev/hidraw*`). Do **not** install both rules at once.
 
 ## 4. First hardware bring-up
 
@@ -240,7 +245,7 @@ GNOME Shell does not support wlr-layer-shell; a ring drawn by a normal Wayland c
 
 | Symptom | Likely cause / fix |
 | --- | --- |
-| `permission denied` opening `/dev/hidrawN` | udev rule not installed/applied, or OpenRC without logind. Install the right rule for your init, re-plug, re-login. Check `getfacl`. |
+| `permission denied` opening `/dev/hidrawN` | udev rule not installed/applied, or uaccess is unavailable. Install the right rule, re-plug, re-login, and check `getfacl`; use the group fallback if no ACL appears. |
 | `cannot open /dev/uinput: permission denied` | Install the uinput udev rule (or group rule), reload udev, re-login. Ensure the `uinput` module is loaded. |
 | `no Logitech HID++ hidraw node found` | Mouse is off/asleep, paired but not connected, or connected through a hub/VM without hidraw passthrough. Press a button and check `/sys/class/hidraw`. |
 | `a HID++ device answered, but none exposed required feature 0x19b0` | Another Logitech device (not an MX Master 4) answered. Pin the right node with `--path /dev/hidrawN` and `--index`. |

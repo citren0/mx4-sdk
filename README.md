@@ -54,7 +54,7 @@ mx4 watch                       # press the gesture button / Sense Panel and fli
 
 ### If `doctor` says permission denied
 
-The udev rule uses `TAG+="uaccess"`, which relies on systemd-logind to attach an ACL to your seat. On a **systemd** Gentoo GNOME install that is all you need. On **OpenRC**, either add yourself to the group used by the rule and change it to `MODE="0660", GROUP="plugdev"` (plus a rule for `uinput`), or run the commands with `sudo`. See [docs/gentoo-gnome.md](docs/gentoo-gnome.md) for both paths.
+The udev rule uses `TAG+="uaccess"`, which is handled by a logind-compatible seat manager: **systemd-logind** or **elogind** (the usual Gentoo OpenRC + elogind setup). It attaches an ACL for your active seat session, so it normally works on both. Verify with `getfacl /dev/hidrawN /dev/uinput`; if your user appears with `rw-`, you are done. If no ACL is applied (for example OpenRC without elogind, a udev build without uaccess/ACL support, or an older eudev setup), use the group-permission fallback in [docs/gentoo-gnome.md](docs/gentoo-gnome.md).
 
 ## Run gestures + haptic feedback as a daemon
 
@@ -81,7 +81,7 @@ systemctl --user enable --now mx4d
 journalctl --user -u mx4d -f
 ```
 
-On OpenRC (or any session without user systemd), use the Desktop Entry in `packaging/autostart/` and adjust its `Exec=` to the absolute path of your `mx4` executable; see [docs/gentoo-gnome.md](docs/gentoo-gnome.md).
+On OpenRC + elogind (or any session without user systemd), use the Desktop Entry in `packaging/autostart/` and adjust its `Exec=` to the absolute path of your `mx4` executable; see [docs/gentoo-gnome.md](docs/gentoo-gnome.md).
 
 ### Configuration
 
@@ -249,7 +249,7 @@ The wire format, function tables, payload layouts, evidence, and open questions 
 * **Power saving:** the mouse drops temporary diversions when it sleeps or reconnects; the daemon re-applies them on reconnect. Waking the mouse with a click may drop the first packet — press again if the first gesture after idle is missed.
 * **Python:** 3.11+ (uses stdlib `tomllib`). On Gentoo, `emerge dev-lang/python dev-python/pytest` if you prefer system packages; the package itself has no runtime dependencies.
 
-Full setup, udev rules for systemd and OpenRC, autostart, and troubleshooting: [docs/gentoo-gnome.md](docs/gentoo-gnome.md). SDK/API details: [docs/api.md](docs/api.md).
+Full setup, udev rules for systemd and OpenRC + elogind, the group-permission fallback, autostart, and troubleshooting: [docs/gentoo-gnome.md](docs/gentoo-gnome.md). SDK/API details: [docs/api.md](docs/api.md).
 
 ## Development
 

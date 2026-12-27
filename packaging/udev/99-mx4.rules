@@ -1,7 +1,9 @@
 # Logitech MX Master 4 / Bolt / Unifying HID++ nodes and uinput virtual keyboard.
 #
-# The uaccess tag lets systemd-logind grant the user at the seat an ACL on
-# these nodes. On OpenRC / systems without logind, replace TAG+="uaccess" with
-# MODE="0660" and a GROUP your user belongs to (see docs/gentoo-gnome.md).
+# The uaccess tag lets a logind-compatible seat manager (systemd-logind or
+# elogind) grant the user at the active seat an ACL on these nodes. OpenRC with
+# elogind uses the same mechanism. If your setup applies no ACL, replace
+# TAG+="uaccess" with MODE="0660" and a GROUP your user belongs to; see
+# docs/gentoo-gnome.md.
 KERNEL=="hidraw*", ATTRS{idVendor}=="046d", TAG+="uaccess"
 KERNEL=="uinput", SUBSYSTEM=="misc", TAG+="uaccess", OPTIONS+="static_node=uinput"
