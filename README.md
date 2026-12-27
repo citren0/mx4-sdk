@@ -1,5 +1,7 @@
 # mx4-sdk
 
+[![CI](https://github.com/citren0/mx4-sdk/actions/workflows/ci.yml/badge.svg)](https://github.com/citren0/mx4-sdk/actions/workflows/ci.yml)
+
 **Unofficial Python SDK and Linux daemon for the Logitech MX Master 4's haptics, gesture button, and force-sensing Sense Panel.**
 
 It talks HID++ 2.0 straight to the mouse over `/dev/hidraw` — no Logi Options+, no account, no telemetry, and no third-party runtime dependencies. First-class target: **Gentoo + GNOME on Wayland or X11** (the daemon also works on X11 desktops generally because it injects keys through `/dev/uinput`).
