@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=MX Master 4 Gesture Daemon
+Comment=Gestures and haptic feedback for the Logitech MX Master 4
+Exec=@MX4_BIN@ daemon
+Terminal=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

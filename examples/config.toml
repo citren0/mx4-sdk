@@ -1,0 +1,39 @@
+# Example daemon config with extra ideas. Copy to ~/.config/mx4/config.toml
+# or generate the annotated stock file with `mx4 config init`.
+
+[device]
+path = "auto"
+index = "auto"
+software_id = 10
+
+[haptics]
+enabled = true
+level = 70
+power_save = false
+on_press = "subtle_collision"
+on_gesture = "damp_state_change"
+on_tick = "subtle_collision"
+min_interval_ms = 120
+
+[force]
+threshold = 0
+
+# Gesture button: tap opens the app grid, flicks navigate, hold opens a terminal.
+[[controls]]
+name = "gesture_button"
+cid = 0x00c3
+enabled = true
+raw_xy = true
+threshold = 100
+hold_ms = 450
+bindings = { tap = "app_grid", swipe_left = "workspace_prev", swipe_right = "workspace_next", swipe_up = "show_desktop", swipe_down = "minimize", hold = "terminal" }
+
+# Sense Panel: tap shows the overview, flicks do media controls.
+[[controls]]
+name = "sense_panel"
+cid = 0x01a0
+enabled = true
+raw_xy = true
+threshold = 80
+hold_ms = 450
+bindings = { tap = "overview", swipe_left = "prev_track", swipe_right = "next_track", swipe_up = "volume_up", swipe_down = "volume_down", hold = "cmd:notify-send 'MX Master 4' 'Sense Panel hold'" }

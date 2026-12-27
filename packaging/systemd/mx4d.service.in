@@ -1,0 +1,16 @@
+[Unit]
+Description=Logitech MX Master 4 gesture and haptic daemon
+Documentation=https://github.com/citren0/mx4-sdk
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=@MX4_BIN@ daemon
+Restart=on-failure
+RestartSec=3
+RestartPreventExitStatus=2
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=graphical-session.target
