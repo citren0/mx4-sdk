@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import dataclasses
 import json
+import logging
 import os
 import sys
 import time
@@ -1084,6 +1085,11 @@ def cmd_doctor(args: argparse.Namespace) -> int:
 
 
 def cmd_daemon(args: argparse.Namespace) -> int:
+    logging.basicConfig(
+        level=logging.DEBUG if args.verbose else logging.INFO,
+        format="%(asctime)s %(levelname)s %(message)s",
+        datefmt="%H:%M:%S",
+    )
     config = load_config(args.config)
     daemon = Daemon(config, dry_run=args.dry_run)
     daemon.run_forever()
@@ -1295,6 +1301,12 @@ def build_parser() -> argparse.ArgumentParser:
     )
     daemon.add_argument(
         "--dry-run", action="store_true", help="log actions instead of injecting them"
+    )
+    daemon.add_argument(
+        "-v",
+        "--verbose",
+        action="store_true",
+        help="debug logging, including recognized gestures",
     )
     daemon.set_defaults(func=cmd_daemon)
 

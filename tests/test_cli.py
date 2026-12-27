@@ -244,3 +244,11 @@ def test_doctor_reports_failures_without_hardware(monkeypatch, capsys):
     assert "[!!] hidpp nodes" in out
     assert "[!!] mx master 4" in out
     assert "no device" in out
+
+
+def test_daemon_subcommand_accepts_verbose_and_dry_run():
+    args = cli.build_parser().parse_args(["daemon", "-v", "--dry-run"])
+    assert args.verbose is True
+    assert args.dry_run is True
+    args = cli.build_parser().parse_args(["daemon"])
+    assert args.verbose is False
