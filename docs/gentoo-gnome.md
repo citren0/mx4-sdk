@@ -73,7 +73,7 @@ If `getfacl` does not show your user, or you run OpenRC without elogind/logind, 
 
 ```udev
 KERNEL=="hidraw*", ATTRS{idVendor}=="046d", MODE="0660", GROUP="plugdev"
-KERNEL=="uinput", SUBSYSTEM=="misc", MODE="0660", GROUP="input", OPTIONS+="static_node=uinput"
+KERNEL=="uinput", SUBSYSTEM=="misc", MODE="0660", GROUP="plugdev", OPTIONS+="static_node=uinput"
 ```
 
 Then:
@@ -81,12 +81,13 @@ Then:
 ```bash
 sudo rm -f /etc/udev/rules.d/99-mx4.rules
 sudo groupadd -f plugdev
-sudo usermod -aG plugdev,input "$USER"
+sudo usermod -aG plugdev "$USER"
 sudo udevadm control --reload-rules
+sudo udevadm trigger --action=add --subsystem-match=misc --sysname-match=uinput --settle
 sudo udevadm trigger
 ```
 
-Log out and back in, then check that your user is in both groups (`id`) and that the nodes show the right group (`ls -l /dev/uinput /dev/hidraw*`). Do **not** install both rules at once.
+Log out and back in, then check that your user is in the group (`id`) and that the nodes show the right group (`ls -l /dev/uinput /dev/hidraw*`). Both rules use `plugdev` so one group membership is enough. Do **not** install both the uaccess and group rules at once.
 
 ## 4. First hardware bring-up
 
